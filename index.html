@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d2b">
+  <title>مغامرة العلماء</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Tahoma, Arial, sans-serif;
+      color: #fff9df;
+      background: #173d2b;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: #173d2b;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(#86c8d2, #d9e6a7 65%, #598744);
+    }
+
+    #game canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(16px, 4vw, 42px);
+      background: linear-gradient(180deg, rgb(12 38 29 / 76%), transparent);
+      pointer-events: none;
+    }
+
+    .topbar button {
+      pointer-events: auto;
+    }
+
+    .brand {
+      margin: 0;
+      color: #fff3c5;
+      font-size: clamp(1.1rem, 3vw, 1.55rem);
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+    }
+
+    .stage {
+      padding: 9px 14px;
+      border: 1px solid rgb(255 246 204 / 28%);
+      border-radius: 4px;
+      background: rgb(17 48 35 / 67%);
+      color: #e4edc7;
+      font-size: 0.9rem;
+    }
+
+    .stage-lesson {
+      display: -webkit-box;
+      margin: -3px 0 0;
+      overflow: hidden;
+      color: #e2edcf;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      text-align: right;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .hud {
+      display: grid;
+      width: min(440px, 62vw);
+      gap: 8px;
+      text-align: left;
+    }
+
+    .counters {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .counter {
+      padding: 7px 10px;
+      border: 1px solid rgb(255 246 204 / 22%);
+      border-radius: 4px;
+      background: rgb(17 48 35 / 76%);
+      color: #fff3c5;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .sound-button {
+      padding: 7px 9px;
+      border: 1px solid rgb(255 246 204 / 22%);
+      border-radius: 4px;
+      background: rgb(17 48 35 / 76%);
+      color: #fff3c5;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .minimap-wrap {
+      position: absolute;
+      z-index: 2;
+      top: auto;
+      bottom: 18px;
+      left: 18px;
+      padding: 5px;
+      border: 1px solid rgb(255 246 204 / 30%);
+      border-radius: 5px;
+      background: rgb(12 35 27 / 64%);
+      pointer-events: none;
+    }
+
+    #game .minimap-wrap canvas {
+      display: block;
+      width: 112px;
+      height: 112px;
+      image-rendering: pixelated;
+    }
+
+    .progress-track {
+      height: 9px;
+      overflow: hidden;
+      border: 1px solid rgb(255 246 204 / 27%);
+      border-radius: 5px;
+      background: rgb(9 31 24 / 72%);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #91d76d, #f1d978);
+      transition: width 300ms ease;
+    }
+
+    .save-status {
+      margin: 0;
+      color: #ffe58b;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    .guardian-meter {
+      display: grid;
+      grid-template-columns: auto minmax(80px, 1fr);
+      align-items: center;
+      gap: 8px;
+      color: #fff3c5;
+      font-size: 0.78rem;
+    }
+
+    .guardian-meter[hidden] {
+      display: none;
+    }
+
+    .shield-track {
+      height: 9px;
+      overflow: hidden;
+      border: 1px solid rgb(255 246 204 / 27%);
+      border-radius: 5px;
+      background: rgb(9 31 24 / 72%);
+    }
+
+    .shield-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #6be4e2, #78a8ff);
+      transition: width 300ms ease;
+    }
+
+    .hint {
+      position: absolute;
+      z-index: 2;
+      right: 50%;
+      bottom: 22px;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 11px 17px;
+      border: 1px solid rgb(239 233 183 / 20%);
+      border-radius: 4px;
+      background: rgb(12 35 27 / 78%);
+      color: #fff8db;
+      font-size: 0.92rem;
+      text-align: center;
+      transform: translateX(50%);
+      pointer-events: none;
+    }
+
+    .hint kbd {
+      display: inline-grid;
+      min-width: 26px;
+      min-height: 25px;
+      margin: 0 2px;
+      padding: 2px 6px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: 3px;
+      background: rgb(255 255 255 / 10%);
+      color: #ffe58b;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      padding: 20px;
+      place-items: center;
+      background: rgb(10 31 23 / 57%);
+      backdrop-filter: blur(5px);
+      transition: opacity 250ms ease, visibility 250ms ease;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .panel {
+      width: min(590px, 100%);
+      padding: clamp(25px, 6vw, 46px);
+      border: 1px solid rgb(241 217 120 / 45%);
+      border-radius: 7px;
+      background: linear-gradient(150deg, rgb(35 79 52 / 97%), rgb(17 48 36 / 98%));
+      box-shadow: 0 24px 80px rgb(0 0 0 / 38%), inset 0 1px rgb(255 255 255 / 7%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 11px;
+      color: #d7e6a4;
+      font-size: 0.9rem;
+    }
+
+    h1 {
+      margin: 0;
+      color: #fff3c5;
+      font-size: clamp(2.2rem, 8vw, 4rem);
+      font-weight: 900;
+      line-height: 1.2;
+      text-shadow: 0 4px 0 #42613d, 0 9px 26px rgb(0 0 0 / 32%);
+    }
+
+    .intro-copy,
+    .question {
+      margin: 19px auto 25px;
+      color: #e2edcf;
+      font-size: 1.05rem;
+      line-height: 1.9;
+    }
+
+    .primary-button {
+      min-width: 210px;
+      padding: 14px 24px;
+      border: 2px solid #f1d978;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #e9c95d, #c9a63e);
+      box-shadow: 0 6px 0 #876c2c, 0 12px 24px rgb(0 0 0 / 23%);
+      color: #263c27;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 800;
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+
+    .primary-button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .primary-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #876c2c, 0 7px 15px rgb(0 0 0 / 20%);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #fff9df;
+      outline-offset: 4px;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 22px;
+    }
+
+    .answer {
+      min-height: 54px;
+      padding: 12px;
+      border: 1px solid rgb(221 234 187 / 38%);
+      border-radius: 4px;
+      background: rgb(235 242 205 / 8%);
+      color: #fff9df;
+      cursor: pointer;
+      line-height: 1.55;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #e9cf6d;
+      background: rgb(235 242 205 / 15%);
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .answer.correct {
+      border-color: #a6df83;
+      background: rgb(96 161 71 / 38%);
+    }
+
+    .answer.incorrect {
+      border-color: #efa18c;
+      background: rgb(161 71 60 / 35%);
+    }
+
+    .feedback {
+      min-height: 1.8em;
+      margin: 18px 0 0;
+      color: #ffe58b;
+      line-height: 1.7;
+    }
+
+    .continue-button {
+      margin-top: 14px;
+      padding: 10px 20px;
+      border: 1px solid #e9cf6d;
+      border-radius: 4px;
+      background: rgb(233 207 109 / 14%);
+      color: #fff3c5;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .continue-button[hidden] {
+      display: none;
+    }
+
+    .result-panel h2 {
+      margin: 0;
+      color: #fff3c5;
+      font-size: clamp(2rem, 7vw, 3.2rem);
+    }
+
+    .result-summary {
+      margin: 18px 0 26px;
+      color: #e2edcf;
+      line-height: 1.9;
+    }
+
+    .mobile-controls {
+      position: absolute;
+      z-index: 3;
+      right: 18px;
+      bottom: 18px;
+      left: 18px;
+      display: none;
+      align-items: end;
+      justify-content: space-between;
+      direction: ltr;
+      pointer-events: none;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template: repeat(2, 48px) / repeat(3, 48px);
+      gap: 4px;
+    }
+
+    .touch-button {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid rgb(255 249 223 / 37%);
+      border-radius: 5px;
+      background: rgb(12 35 27 / 62%);
+      color: #fff8db;
+      font-size: 1.1rem;
+      font-weight: 800;
+      touch-action: none;
+      user-select: none;
+      pointer-events: auto;
+    }
+
+    .touch-up { grid-area: 1 / 2; }
+    .touch-left { grid-area: 2 / 1; }
+    .touch-down { grid-area: 2 / 2; }
+    .touch-right { grid-area: 2 / 3; }
+
+    .action-controls {
+      display: grid;
+      gap: 8px;
+    }
+
+    .touch-button.action {
+      width: 56px;
+      height: 56px;
+      border-color: rgb(241 217 120 / 70%);
+      color: #ffe58b;
+      font-size: 0.88rem;
+    }
+
+    .load-error {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      display: grid;
+      padding: 24px;
+      place-items: center;
+      background: #173d2b;
+      color: #fff9df;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .load-error[hidden] {
+      display: none;
+    }
+
+    @media (pointer: coarse), (max-width: 700px) {
+      .mobile-controls {
+        display: flex;
+      }
+
+      .minimap-wrap {
+        bottom: 140px;
+        left: 12px;
+      }
+
+      .hint {
+        bottom: 134px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .hud {
+        width: min(260px, 57vw);
+        gap: 5px;
+      }
+
+      .counters {
+        gap: 4px;
+      }
+
+      .counter {
+        padding: 6px;
+        font-size: 0.73rem;
+      }
+
+      .sound-button {
+        padding: 6px;
+        font-size: 0.7rem;
+      }
+
+      .minimap-wrap {
+        top: auto;
+        bottom: 140px;
+        left: 12px;
+      }
+
+      .minimap-wrap canvas {
+        width: 86px;
+        height: 86px;
+      }
+
+      .stage {
+        padding: 8px 10px;
+        font-size: 0.78rem;
+      }
+
+      .stage-lesson {
+        font-size: 0.68rem;
+      }
+
+      .answers {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .answer {
+        min-height: 46px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="لعبة مغامرة العلماء">
+    <header class="topbar">
+      <p class="brand">مغامرة العلماء</p>
+      <div class="hud">
+        <div class="stage" id="stage-label">قرية العلماء · المرحلة الأولى</div>
+        <p class="stage-lesson" id="stage-lesson">العلم والعلوم</p>
+        <div class="counters">
+          <span class="counter" id="score-counter">النقاط: ٠</span>
+          <span class="counter" id="diamond-counter">الألماس: ٠ 💎</span>
+          <span class="counter" id="progress-counter">الكنوز: ٠ / ٣</span>
+          <span class="counter" id="badge-counter">الشارات: ٠</span>
+          <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false">الصوت: يعمل</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="تقدم قرية العلماء" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="guardian-meter" id="guardian-meter" role="progressbar" aria-label="درع حارس المعرفة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" hidden>
+          <span id="guardian-label">درع حارس المعرفة</span>
+          <div class="shield-track"><div class="shield-bar" id="shield-bar"></div></div>
+        </div>
+        <p class="save-status" id="save-status" aria-live="polite"></p>
+      </div>
+    </header>
+
+    <div class="minimap-wrap" aria-label="الخريطة المصغرة">
+      <canvas id="minimap" width="224" height="224" role="img" aria-label="خريطة موقع اللاعب وصناديق الكنوز"></canvas>
+    </div>
+
+    <div class="hint" id="hint" role="status" aria-live="polite">
+      تحرّك باستخدام <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> واقفز بـ <kbd>Space</kbd>
+    </div>
+
+    <div class="mobile-controls" id="mobile-controls" aria-label="أدوات التحكم باللمس">
+      <div class="dpad">
+        <button class="touch-button touch-up" data-key="w" aria-label="تحرك للأمام">▲</button>
+        <button class="touch-button touch-left" data-key="a" aria-label="تحرك لليسار">◀</button>
+        <button class="touch-button touch-down" data-key="s" aria-label="تحرك للخلف">▼</button>
+        <button class="touch-button touch-right" data-key="d" aria-label="تحرك لليمين">▶</button>
+      </div>
+      <div class="action-controls">
+        <button class="touch-button action" data-key=" " aria-label="اقفز">قفز</button>
+        <button class="touch-button action" id="touch-interact" aria-label="تفاعل مع صندوق الكنز">تفاعل</button>
+      </div>
+    </div>
+
+    <section class="overlay" id="intro-overlay" aria-labelledby="page-title">
+      <div class="panel">
+        <p class="eyebrow">مهمة علمية جديدة</p>
+        <h1 id="page-title">مغامرة العلماء</h1>
+        <p class="intro-copy">استكشف خمس مناطق، واكتشف أسرار العلم في طريقك إلى بوابة النهاية. افتح الكنوز، تحدَّ حراس المعرفة، واجمع الشارات.</p>
+        <button class="primary-button" id="start-button" type="button">ابدأ اللعبة</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="quiz-overlay" aria-labelledby="quiz-title" hidden>
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+        <p class="eyebrow" id="quiz-eyebrow">صندوق كنز · قرية العلماء</p>
+        <h2 id="quiz-title">سؤال العالم الصغير</h2>
+        <p class="question" id="quiz-question"></p>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        <button class="continue-button" id="continue-button" type="button" hidden>متابعة الاستكشاف</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="results-overlay" aria-labelledby="results-title" hidden>
+      <div class="panel result-panel">
+        <p class="eyebrow">إنجاز علمي رائع</p>
+        <h2 id="results-title">أكملت مغامرة العلماء!</h2>
+        <p class="result-summary" id="results-summary"></p>
+        <button class="primary-button" id="replay-button" type="button">العب من جديد</button>
+      </div>
+    </section>
+
+    <div class="load-error" id="load-error" role="alert" hidden>
+      تعذّر تحميل مكتبة اللعبة ثلاثية الأبعاد. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>
+    (() => {
+      const loadError = document.querySelector("#load-error");
+      if (!window.THREE) {
+        loadError.hidden = false;
+        return;
+      }
+
+      const game = document.querySelector("#game");
+      const hint = document.querySelector("#hint");
+      const introOverlay = document.querySelector("#intro-overlay");
+      const quizOverlay = document.querySelector("#quiz-overlay");
+      const startButton = document.querySelector("#start-button");
+      const feedback = document.querySelector("#feedback");
+      const stageLabel = document.querySelector("#stage-label");
+      const keys = new Set();
+      const clock = new THREE.Clock();
+      const questionBank = [
+        {
+          id: "science-definition",
+          question: "ما المقصود بالعلم؟",
+          options: ["دراسة العالم الطبيعي بالملاحظة والأدلة", "مجموعة من التخمينات بلا اختبار", "حفظ أسماء الأشياء فقط", "آراء لا يمكن التحقق منها"],
+          correctIndex: 0,
+          explanation: "العلم طريقة منظّمة لفهم العالم الطبيعي باستخدام الملاحظة والأدلة والتجربة."
+        },
+        {
+          id: "science-branches",
+          question: "أي فرع من فروع العلوم يدرس المادة وتغيراتها؟",
+          options: ["علم الكيمياء", "علم الفلك", "علم الجغرافيا", "علم الأحياء"],
+          correctIndex: 0,
+          explanation: "تدرس الكيمياء المادة وخصائصها وتركيبها والتغيرات التي تطرأ عليها."
+        },
+        {
+          id: "plant-energy",
+          question: "ما المصدر الأساسي للطاقة التي تستخدمها النباتات لصنع غذائها؟",
+          options: ["ضوء الشمس", "ضوء القمر", "صوت الرياح", "حرارة الصخور"],
+          correctIndex: 0,
+          explanation: "تستخدم النباتات ضوء الشمس في عملية البناء الضوئي لصنع غذائها."
+        }
+      ];
+      const progressStorageKey = "scientists-adventure-progress-v1";
+      const saveStatus = document.querySelector("#save-status");
+      const stages = [
+        { id: "village", name: "قرية العلماء", lesson: "العلم منهج لفهم العالم الطبيعي بالأدلة؛ والعلوم مجالات منظّمة للمعرفة.", startZ: 7, guardianZ: -17.5, portalZ: -22, color: "#62a85e" },
+        { id: "forest", name: "غابة الاكتشاف", lesson: "الفيزياء تدرس الطاقة والحركة والقوى، والكيمياء تدرس المادة وتغيراتها.", startZ: -25, guardianZ: -49.5, portalZ: -54, color: "#488c50" },
+        { id: "cave", name: "كهف المعرفة", lesson: "ملاحظة، سؤال، فرضية، تجربة، تحليل واستنتاج؛ النظرية تفسّر الأدلة والقانون يصف نمطًا.", startZ: -57, guardianZ: -81.5, portalZ: -86, color: "#688999" },
+        { id: "temple", name: "معبد المهارات", lesson: "الملاحظة، التصنيف، القياس، التنبؤ، الاستدلال، التواصل، الأعداد، المكان والزمن، والتعريف الإجرائي.", startZ: -89, guardianZ: -113.5, portalZ: -118, color: "#b69b53" },
+        { id: "finale", name: "بوابة النهاية", lesson: "حدّد السؤال، صغ فرضية، اختبرها، اجمع البيانات، حلّل النتائج واستنتج.", startZ: -121, guardianZ: -145.5, portalZ: -150, color: "#9878c2" }
+      ];
+      const validQuestionIds = new Set(questionBank.map((question) => question.id));
+      const validChestIds = new Set(stages.flatMap((stage) => [1, 2, 3].map((number) => `${stage.id}-chest-${number}`)));
+      const validGuardianIds = new Set(stages.map((stage) => `${stage.id}-guardian`));
+      const validAchievementIds = new Set(stages.map((stage) => `${stage.id}-badge`));
+
+      function emptyProgress() {
+        return {
+          score: 0,
+          diamonds: 0,
+          answeredQuestionIds: [],
+          openedChestIds: [],
+          defeatedGuardians: [],
+          guardianStates: {},
+          unlockedStageIndex: 0,
+          rewardedStageIds: [],
+          achievements: [],
+          gameFinished: false
+        };
+      }
+
+      let persistenceAvailable = true;
+      function loadProgress() {
+        let serialized;
+        try {
+          serialized = window.localStorage.getItem(progressStorageKey);
+        } catch (error) {
+          persistenceAvailable = false;
+          saveStatus.textContent = "تعذر الوصول إلى الحفظ المحلي؛ سيبقى التقدم لهذه الجلسة فقط.";
+          console.error("Unable to read saved game progress.", error);
+          return emptyProgress();
+        }
+
+        if (!serialized) return emptyProgress();
+
+        try {
+          const saved = JSON.parse(serialized);
+          if (!saved || typeof saved !== "object") throw new TypeError("Saved game progress must be an object.");
+          const guardianStates = {};
+          if (saved.guardianStates && typeof saved.guardianStates === "object") {
+            validGuardianIds.forEach((id) => {
+              const state = saved.guardianStates[id];
+              if (!state || typeof state !== "object") return;
+              guardianStates[id] = {
+                correctAnswers: Number.isInteger(state.correctAnswers) ? THREE.MathUtils.clamp(state.correctAnswers, 0, 3) : 0,
+                attemptQuestionIds: Array.isArray(state.attemptQuestionIds)
+                  ? [...new Set(state.attemptQuestionIds.filter((questionId) => validQuestionIds.has(questionId)))]
+                  : []
+              };
+            });
+          }
+          const legacyGuardianState = {
+            correctAnswers: Number.isInteger(saved.guardianCorrectAnswers) ? THREE.MathUtils.clamp(saved.guardianCorrectAnswers, 0, 3) : 0,
+            attemptQuestionIds: Array.isArray(saved.guardianAttemptQuestionIds)
+              ? [...new Set(saved.guardianAttemptQuestionIds.filter((id) => validQuestionIds.has(id)))]
+              : []
+          };
+          if (!guardianStates["village-guardian"]) guardianStates["village-guardian"] = legacyGuardianState;
+          return {
+            score: Number.isInteger(saved.score) && saved.score >= 0 ? saved.score : 0,
+            diamonds: Number.isInteger(saved.diamonds) && saved.diamonds >= 0 ? saved.diamonds : 0,
+            answeredQuestionIds: Array.isArray(saved.answeredQuestionIds)
+              ? [...new Set(saved.answeredQuestionIds.filter((id) => validQuestionIds.has(id)))]
+              : [],
+            openedChestIds: Array.isArray(saved.openedChestIds)
+              ? [...new Set(saved.openedChestIds.filter((id) => validChestIds.has(id)))]
+              : [],
+            defeatedGuardians: Array.isArray(saved.defeatedGuardians)
+              ? [...new Set(saved.defeatedGuardians.filter((id) => validGuardianIds.has(id)))]
+              : (saved.defeatedGuardians && saved.defeatedGuardians.includes("village-guardian") ? ["village-guardian"] : []),
+            guardianStates,
+            unlockedStageIndex: Number.isInteger(saved.unlockedStageIndex)
+              ? THREE.MathUtils.clamp(saved.unlockedStageIndex, 0, stages.length - 1)
+              : 0,
+            rewardedStageIds: Array.isArray(saved.rewardedStageIds)
+              ? [...new Set(saved.rewardedStageIds.filter((id) => stages.some((stage) => stage.id === id)))]
+              : [],
+            achievements: Array.isArray(saved.achievements)
+              ? [...new Set(saved.achievements.filter((id) => validAchievementIds.has(id)))]
+              : [],
+            gameFinished: saved.gameFinished === true
+          };
+        } catch (error) {
+          console.error("Saved game progress is invalid.", error);
+          saveStatus.textContent = "تعذر قراءة ملف التقدم المحفوظ؛ بدأنا محاولة جديدة.";
+          return emptyProgress();
+        }
+      }
+
+      const progress = loadProgress();
+      function saveProgress() {
+        if (!persistenceAvailable) return;
+        try {
+          window.localStorage.setItem(progressStorageKey, JSON.stringify(progress));
+        } catch (error) {
+          persistenceAvailable = false;
+          saveStatus.textContent = "تعذر حفظ التقدم محليًا؛ سيبقى التقدم لهذه الجلسة فقط.";
+          console.error("Unable to save game progress.", error);
+        }
+      }
+
+      function updateProgressHud() {
+        const stage = stages[stageIndex];
+        const stageChests = treasureChests.filter((chest) => chest.stageId === stage.id);
+        const completedCount = stageChests.filter((chest) => chest.opened).length;
+        playerState.completed = completedCount === stageChests.length;
+        document.querySelector("#score-counter").textContent = `النقاط: ${progress.score.toLocaleString("ar")}`;
+        document.querySelector("#diamond-counter").textContent = `الألماس: ${progress.diamonds.toLocaleString("ar")} 💎`;
+        document.querySelector("#badge-counter").textContent = `الشارات: ${progress.achievements.length.toLocaleString("ar")}`;
+        document.querySelector("#progress-counter").textContent = `الكنوز: ${completedCount.toLocaleString("ar")} / ${stageChests.length.toLocaleString("ar")}`;
+        document.querySelector("#progress-bar").style.width = `${completedCount / stageChests.length * 100}%`;
+        const progressTrack = document.querySelector(".progress-track");
+        progressTrack.setAttribute("aria-valuemax", String(stageChests.length));
+        progressTrack.setAttribute("aria-valuenow", String(completedCount));
+        stageLabel.textContent = `${stage.name} · المرحلة ${String(stageIndex + 1).replace("1", "١").replace("2", "٢").replace("3", "٣").replace("4", "٤").replace("5", "٥")}`;
+        document.querySelector("#stage-lesson").textContent = stage.lesson;
+        document.querySelector("#guardian-label").textContent = stageIndex === stages.length - 1
+          ? "درع الوحش الودود"
+          : "درع حارس المعرفة";
+        const shieldPercent = playerState.guardianDefeated
+          ? 0
+          : Math.max(0, (1 - guardianProgress(activeGuardian().id).correctAnswers / 3) * 100);
+        document.querySelector("#shield-bar").style.width = `${shieldPercent}%`;
+        document.querySelector("#guardian-meter").setAttribute("aria-valuenow", String(Math.round(shieldPercent)));
+      }
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#8fcbd1");
+      scene.fog = new THREE.Fog("#b6d49b", 90, 205);
+
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 260);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      game.prepend(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight("#e7f6ff", "#557641", 0.55));
+      const sunlight = new THREE.DirectionalLight("#fff1c2", 0.55);
+      sunlight.position.set(-16, 28, 14);
+      sunlight.castShadow = true;
+      sunlight.shadow.mapSize.set(768, 768);
+      sunlight.shadow.camera.left = -30;
+      sunlight.shadow.camera.right = 30;
+      sunlight.shadow.camera.top = 36;
+      sunlight.shadow.camera.bottom = -36;
+      sunlight.shadow.camera.far = 90;
+      sunlight.shadow.bias = -0.0003;
+      scene.add(sunlight);
+
+      const materials = {
+        grass: new THREE.MeshLambertMaterial({ color: "#599345" }),
+        grassTop: new THREE.MeshLambertMaterial({ color: "#79aa51" }),
+        dirt: new THREE.MeshLambertMaterial({ color: "#795337" }),
+        trunk: new THREE.MeshLambertMaterial({ color: "#765038" }),
+        leaves: new THREE.MeshLambertMaterial({ color: "#3d7d43" }),
+        leavesLight: new THREE.MeshLambertMaterial({ color: "#5a9847" }),
+        rock: new THREE.MeshLambertMaterial({ color: "#738079" }),
+        rockLight: new THREE.MeshLambertMaterial({ color: "#929b83" }),
+        path: new THREE.MeshLambertMaterial({ color: "#b19a5e" }),
+        chestWood: new THREE.MeshLambertMaterial({ color: "#79502f" }),
+        chestLid: new THREE.MeshLambertMaterial({ color: "#9b6334" }),
+        chestGold: new THREE.MeshLambertMaterial({ color: "#e6bc4f", emissive: "#5c390c", emissiveIntensity: 0.35 }),
+        portal: new THREE.MeshStandardMaterial({
+          color: "#25b7a6",
+          emissive: "#07877e",
+          emissiveIntensity: 0.55
+        }),
+        portalLight: new THREE.MeshBasicMaterial({
+          color: "#49ddca",
+          transparent: true,
+          opacity: 0.34,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      };
+
+      const unitBox = new THREE.BoxGeometry(1, 1, 1);
+      const groundGeometry = new THREE.BoxGeometry(2, 0.55, 2);
+      const groundCount = 30 * 101;
+      const ground = new THREE.InstancedMesh(groundGeometry, materials.grass, groundCount);
+      ground.receiveShadow = true;
+      const transform = new THREE.Object3D();
+      let groundIndex = 0;
+
+      for (let x = -29; x <= 29; x += 2) {
+        for (let z = 29; z >= -171; z -= 2) {
+          transform.position.set(x, -0.275, z);
+          transform.updateMatrix();
+          ground.setMatrixAt(groundIndex, transform.matrix);
+          const nearestStage = stages.reduce((nearest, stage, index) =>
+            Math.abs(stage.startZ - z) < Math.abs(stages[nearest].startZ - z) ? index : nearest, 0);
+          const tileColor = new THREE.Color(stages[nearestStage].color);
+          tileColor.lerp(new THREE.Color("#b2ca74"), (x + z) % 6 === 0 ? 0.14 : 0.04);
+          ground.setColorAt(groundIndex, tileColor);
+          groundIndex += 1;
+        }
+      }
+      ground.instanceMatrix.needsUpdate = true;
+      ground.instanceColor.needsUpdate = true;
+      scene.add(ground);
+
+      function addBlock(x, y, z, material, scale = 1, parent = scene) {
+        const block = new THREE.Mesh(unitBox, material);
+        block.position.set(x, y, z);
+        if (typeof scale === "number") {
+          block.scale.setScalar(scale);
+        } else {
+          block.scale.set(scale.x, scale.y, scale.z);
+        }
+        parent.add(block);
+        block.castShadow = true;
+        block.receiveShadow = true;
+        return block;
+      }
+
+      const trees = [];
+      function createTree(x, z, size = 1) {
+        const tree = new THREE.Group();
+        tree.position.set(x, 0, z);
+        const trunkHeight = 2.1 * size;
+        addBlock(0, trunkHeight / 2, 0, materials.trunk, { x: 0.65 * size, y: trunkHeight, z: 0.65 * size }, tree);
+        addBlock(0, trunkHeight + 0.65 * size, 0, materials.leaves, 1.65 * size, tree);
+        addBlock(0.66 * size, trunkHeight + 0.4 * size, 0.32 * size, materials.leavesLight, 0.82 * size, tree);
+        addBlock(-0.62 * size, trunkHeight + 0.56 * size, -0.24 * size, materials.leavesLight, 0.78 * size, tree);
+        addBlock(0, trunkHeight + 1.4 * size, 0, materials.leaves, 0.88 * size, tree);
+        scene.add(tree);
+        trees.push({ group: tree, x, z, phase: x * 0.17 + z * 0.11 });
+        return tree;
+      }
+
+      [
+        [-10, -4, 1.25], [-13, -11, 1.1], [-9, -17, 1.2], [-15, 4, 1.3],
+        [-12, 14, 1.15], [-18, -3, 1.25], [-20, 9, 1.4], [-5, 17, 1.1],
+        [10, -5, 1.25], [14, -12, 1.2], [10, -18, 1.35], [16, 2, 1.3],
+        [12, 13, 1.2], [20, -4, 1.35], [19, 9, 1.25], [5, 17, 1.2],
+        [-22, -15, 1.3], [23, 16, 1.4], [-24, 19, 1.25], [24, -19, 1.3]
+      ].forEach(([x, z, size]) => createTree(x, z, size));
+
+      function createHill(centerX, centerZ, width, depth, height) {
+        for (let layer = 0; layer < height; layer += 1) {
+          const inset = Math.floor(layer / 2);
+          const halfWidth = Math.max(1, width - inset);
+          const halfDepth = Math.max(1, depth - inset);
+          for (let x = -halfWidth; x <= halfWidth; x += 1) {
+            for (let z = -halfDepth; z <= halfDepth; z += 1) {
+              const edge = Math.abs(x) === halfWidth || Math.abs(z) === halfDepth;
+              const material = layer === height - 1
+                ? (edge ? materials.grass : materials.grassTop)
+                : (edge ? materials.rock : materials.rockLight);
+              addBlock(centerX + x, layer + 0.5, centerZ + z, material);
+            }
+          }
+        }
+      }
+
+      createHill(-22, -8, 4, 5, 4);
+      createHill(23, -11, 5, 4, 5);
+      createHill(-23, 16, 5, 4, 4);
+      createHill(22, 19, 4, 5, 5);
+
+      for (let z = 3; z >= -20; z -= 3) {
+        for (let x = -1; x <= 1; x += 1) {
+          addBlock(x, 0.035, z, materials.path, { x: 1.8, y: 0.07, z: 1.8 });
+        }
+      }
+
+      function createVillageHut(x, z, wallMaterial) {
+        const hut = new THREE.Group();
+        hut.position.set(x, 0, z);
+        addBlock(0, 1.05, 0, wallMaterial, { x: 3.4, y: 2.1, z: 2.8 }, hut);
+        addBlock(0, 2.35, 0, materials.trunk, { x: 3.9, y: 0.55, z: 3.3 }, hut);
+        addBlock(0, 0.72, 1.43, materials.dirt, { x: 0.8, y: 1.45, z: 0.12 }, hut);
+        addBlock(-0.83, 1.3, 1.48, materials.path, { x: 0.13, y: 0.18, z: 0.08 }, hut);
+        addBlock(0.82, 1.3, 1.48, materials.path, { x: 0.13, y: 0.18, z: 0.08 }, hut);
+        scene.add(hut);
+      }
+
+      createVillageHut(-7, -1, new THREE.MeshLambertMaterial({ color: "#c7a66a" }));
+      createVillageHut(7, -10, new THREE.MeshLambertMaterial({ color: "#b77e50" }));
+
+      for (let x = -12; x <= 12; x += 6) {
+        for (let z = -39; z <= -31; z += 4) createTree(x, z, x === 0 ? 0.85 : 1.2);
+      }
+
+      const river = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 0.08, 184),
+        new THREE.MeshStandardMaterial({ color: "#3b9fb4", roughness: 0.32, metalness: 0.08 })
+      );
+      river.position.set(16, -0.06, -70);
+      river.receiveShadow = true;
+      scene.add(river);
+
+      stages.forEach((stage) => {
+        const bridgeZ = stage.startZ - 7;
+        for (let row = 0; row < 3; row += 1) {
+          addBlock(16, 0.18, bridgeZ + row * 1.2, materials.trunk, { x: 7.3, y: 0.22, z: 1.05 });
+        }
+        addBlock(12.4, 0.56, bridgeZ + 1.1, materials.trunk, { x: 0.2, y: 0.72, z: 3.8 });
+        addBlock(19.6, 0.56, bridgeZ + 1.1, materials.trunk, { x: 0.2, y: 0.72, z: 3.8 });
+      });
+
+      function createRockArch(z) {
+        for (let y = 0; y < 4; y += 1) {
+          addBlock(-5.5, y + 0.5, z, y === 3 ? materials.rockLight : materials.rock, { x: 1.4, y: 1, z: 1.5 });
+          addBlock(5.5, y + 0.5, z, y === 3 ? materials.rockLight : materials.rock, { x: 1.4, y: 1, z: 1.5 });
+        }
+        for (let x = -4; x <= 4; x += 2) {
+          addBlock(x, 4, z, materials.rock, { x: 2.2, y: 1.2, z: 1.5 });
+        }
+      }
+      createRockArch(-65);
+      for (let x = -13; x <= 13; x += 2) {
+        addBlock(x, 0.75 + (x % 4 === 0 ? 0.5 : 0), -68, materials.rockLight, 1.35);
+        addBlock(x, 0.65, -76, materials.rock, 1.2);
+      }
+
+      for (const x of [-9, -6, 6, 9]) {
+        addBlock(x, 2.4, -98, materials.path, { x: 1.15, y: 4.8, z: 1.15 });
+        addBlock(x, 5, -98, materials.chestGold, { x: 1.55, y: 0.42, z: 1.55 });
+      }
+      addBlock(0, 5.25, -98, materials.path, { x: 22, y: 0.7, z: 2.2 });
+
+      for (const stage of stages.slice(1)) {
+        const treeLineZ = stage.startZ - 7;
+        createTree(-12, treeLineZ - 3, 1.15);
+        createTree(12, treeLineZ + 2, 1.3);
+        createTree(-15, treeLineZ + 8, 1.35);
+        createTree(15, treeLineZ - 10, 1.25);
+        createHill(-23, treeLineZ, 3, 3, 3);
+        createHill(24, treeLineZ - 4, 3, 4, 4);
+      }
+
+      function createVoxelCreature(x, z, color, accent) {
+        const creature = new THREE.Group();
+        creature.position.set(x, 0, z);
+        const bodyMaterial = new THREE.MeshLambertMaterial({ color });
+        const accentMaterial = new THREE.MeshLambertMaterial({ color: accent });
+        const eyeMaterial = new THREE.MeshBasicMaterial({ color: "#f5ffe7" });
+        const body = addBlock(0, 0.7, 0, bodyMaterial, { x: 1, y: 0.85, z: 0.85 }, creature);
+        addBlock(0, 1.2, 0.06, accentMaterial, { x: 0.78, y: 0.3, z: 0.76 }, creature);
+        addBlock(-0.22, 0.91, 0.45, eyeMaterial, { x: 0.13, y: 0.15, z: 0.06 }, creature);
+        addBlock(0.22, 0.91, 0.45, eyeMaterial, { x: 0.13, y: 0.15, z: 0.06 }, creature);
+        const leftFoot = addBlock(-0.28, 0.18, 0, materials.trunk, { x: 0.28, y: 0.36, z: 0.36 }, creature);
+        const rightFoot = addBlock(0.28, 0.18, 0, materials.trunk, { x: 0.28, y: 0.36, z: 0.36 }, creature);
+        scene.add(creature);
+        return { group: creature, body, leftFoot, rightFoot, x, z, phase: x + z * 0.4 };
+      }
+      const creatures = [
+        createVoxelCreature(-3.8, 1, "#75b965", "#f4d66e"),
+        createVoxelCreature(9, -5, "#69a98b", "#9be2c8"),
+        createVoxelCreature(-9, -35, "#84b64f", "#e7bf64"),
+        createVoxelCreature(8, -42, "#619c74", "#e3cf79")
+      ];
+
+      const portal = new THREE.Group();
+      portal.position.set(0, 0, -22);
+      addBlock(-1.55, 1.65, 0, materials.portal, { x: 0.62, y: 3.3, z: 0.62 }, portal);
+      addBlock(1.55, 1.65, 0, materials.portal, { x: 0.62, y: 3.3, z: 0.62 }, portal);
+      addBlock(0, 3.05, 0, materials.portal, { x: 3.7, y: 0.62, z: 0.62 }, portal);
+      addBlock(0, 0.2, 0, materials.portal, { x: 3.7, y: 0.4, z: 1.4 }, portal);
+      const portalCore = new THREE.Mesh(new THREE.BoxGeometry(2.35, 2.55, 0.12), materials.portalLight);
+      portalCore.position.set(0, 1.68, 0.05);
+      portal.add(portalCore);
+      const portalLight = new THREE.PointLight("#50fff0", 1.2, 10);
+      portalLight.position.set(0, 2, 1.2);
+      portal.add(portalLight);
+      scene.add(portal);
+
+      function cloneSceneObject(source) {
+        const copy = source.clone(true);
+        copy.traverse((object) => {
+          if (!object.isMesh && !object.isLight) return;
+          if (object.isMesh) {
+            object.material = Array.isArray(object.material)
+              ? object.material.map((material) => material.clone())
+              : object.material.clone();
+            object.castShadow = true;
+            object.receiveShadow = true;
+          }
+        });
+        return copy;
+      }
+
+      const portals = stages.map((stage, index) => {
+        const root = index === 0 ? portal : cloneSceneObject(portal);
+        root.position.set(0, 0, stage.portalZ);
+        if (index > 0) scene.add(root);
+        const lights = [];
+        root.traverse((object) => {
+          if (object.isPointLight) lights.push(object);
+        });
+        return { id: stage.id, root, lights };
+      });
+
+      const guardianMaterials = {
+        armor: new THREE.MeshLambertMaterial({ color: "#536c83" }),
+        armorLight: new THREE.MeshLambertMaterial({ color: "#829bb0" }),
+        gold: new THREE.MeshLambertMaterial({ color: "#e9c76b" }),
+        eye: new THREE.MeshBasicMaterial({ color: "#9af7ed" })
+      };
+      const guardian = new THREE.Group();
+      guardian.position.set(0, 0, -17.5);
+      const guardianBody = new THREE.Group();
+      guardianBody.position.y = 0.15;
+      addBlock(0, 1.2, 0, guardianMaterials.armor, { x: 1.3, y: 1.45, z: 0.82 }, guardianBody);
+      addBlock(0, 2.28, 0, guardianMaterials.armorLight, { x: 1.08, y: 0.9, z: 0.88 }, guardianBody);
+      addBlock(0, 2.75, 0, guardianMaterials.gold, { x: 1.24, y: 0.2, z: 0.94 }, guardianBody);
+      addBlock(0, 1.48, 0.43, guardianMaterials.gold, { x: 0.28, y: 0.38, z: 0.08 }, guardianBody);
+      addBlock(-0.25, 2.35, 0.46, guardianMaterials.eye, { x: 0.13, y: 0.13, z: 0.06 }, guardianBody);
+      addBlock(0.25, 2.35, 0.46, guardianMaterials.eye, { x: 0.13, y: 0.13, z: 0.06 }, guardianBody);
+      addBlock(-0.91, 1.28, 0, guardianMaterials.armorLight, { x: 0.42, y: 1.08, z: 0.52 }, guardianBody);
+      addBlock(0.91, 1.28, 0, guardianMaterials.armorLight, { x: 0.42, y: 1.08, z: 0.52 }, guardianBody);
+      addBlock(-0.42, 0.35, 0, guardianMaterials.gold, { x: 0.42, y: 0.6, z: 0.55 }, guardianBody);
+      addBlock(0.42, 0.35, 0, guardianMaterials.gold, { x: 0.42, y: 0.6, z: 0.55 }, guardianBody);
+      guardian.add(guardianBody);
+      const guardianAura = new THREE.Mesh(
+        new THREE.SphereGeometry(1.55, 12, 8),
+        new THREE.MeshBasicMaterial({
+          color: "#73d8ff",
+          transparent: true,
+          opacity: 0.17,
+          wireframe: true
+        })
+      );
+      guardianAura.position.y = 1.45;
+      guardian.add(guardianAura);
+      const guardianLight = new THREE.PointLight("#67cfff", 0.85, 6);
+      guardianLight.position.set(0, 2, 0.6);
+      guardian.add(guardianLight);
+      scene.add(guardian);
+
+      let stageIndex = progress.unlockedStageIndex;
+      const guardians = stages.map((stage, index) => {
+        const root = index === 0 ? guardian : cloneSceneObject(guardian);
+        root.position.set(0, 0, stage.guardianZ);
+        if (index === stages.length - 1) {
+          root.scale.setScalar(1.35);
+          const body = root.children[0];
+          addBlock(-0.5, 3.13, 0, guardianMaterials.gold, { x: 0.22, y: 0.5, z: 0.26 }, body);
+          addBlock(0.5, 3.13, 0, guardianMaterials.gold, { x: 0.22, y: 0.5, z: 0.26 }, body);
+          addBlock(0, 2.98, 0.05, guardianMaterials.eye, { x: 0.24, y: 0.16, z: 0.13 }, body);
+        }
+        if (index > 0) scene.add(root);
+        const body = root.children[0];
+        const aura = root.children[1];
+        const light = root.children[2];
+        const id = `${stage.id}-guardian`;
+        const defeated = progress.defeatedGuardians.includes(id);
+        root.visible = !defeated;
+        aura.visible = !defeated;
+        light.visible = !defeated;
+        body.visible = !defeated;
+        return {
+          id,
+          stage,
+          root,
+          body,
+          aura,
+          light,
+          leftArm: body.children[6],
+          rightArm: body.children[7],
+          defeated
+        };
+      });
+
+      function activeGuardian() {
+        return guardians[stageIndex];
+      }
+
+      function activePortal() {
+        return portals[stageIndex];
+      }
+
+      function guardianProgress(guardianId) {
+        if (!progress.guardianStates[guardianId]) {
+          progress.guardianStates[guardianId] = { correctAnswers: 0, attemptQuestionIds: [] };
+        }
+        return progress.guardianStates[guardianId];
+      }
+
+      function setPortalUnlocked(portalEntry) {
+        portalEntry.root.traverse((object) => {
+          if (object.isMesh && object.material.emissive) {
+            object.material.emissive.set("#397a4b");
+            object.material.color.set("#77d884");
+            object.material.emissiveIntensity = 0.5;
+          }
+        });
+      }
+
+      guardians.forEach((entry, index) => {
+        if (entry.defeated) setPortalUnlocked(portals[index]);
+      });
+
+      const goldenRewardChests = stages.map((stage) => {
+        const group = new THREE.Group();
+        group.position.set(-1.5, 0, stage.guardianZ + 0.8);
+        addBlock(0, 0.48, 0, materials.chestGold, { x: 1.7, y: 0.96, z: 1.2 }, group);
+        addBlock(0, 0.52, 0.63, materials.portal, { x: 1.72, y: 0.16, z: 0.1 }, group);
+        const lid = addBlock(0, 1.06, 0, materials.chestGold, { x: 1.82, y: 0.28, z: 1.27 }, group);
+        const crown = addBlock(0, 1.42, 0, materials.chestGold, { x: 0.65, y: 0.45, z: 0.65 }, group);
+        const glow = new THREE.PointLight("#ffe884", 1.2, 5);
+        glow.position.set(0, 1.7, 0);
+        group.add(glow);
+        scene.add(group);
+        const claimed = progress.rewardedStageIds.includes(stage.id);
+        group.visible = guardians.find((entry) => entry.stage.id === stage.id).defeated;
+        lid.rotation.x = claimed ? -0.85 : 0;
+        crown.visible = !claimed;
+        glow.visible = !claimed && group.visible;
+        return { stageId: stage.id, group, lid, crown, glow, claimed };
+      });
+
+      const player = new THREE.Group();
+      const avatar = new THREE.Group();
+      const coat = new THREE.MeshLambertMaterial({ color: "#d5a847" });
+      const coatLight = new THREE.MeshLambertMaterial({ color: "#f1d278" });
+      const skin = new THREE.MeshLambertMaterial({ color: "#efbd88" });
+      const hair = new THREE.MeshLambertMaterial({ color: "#49382c" });
+      const boots = new THREE.MeshLambertMaterial({ color: "#344a37" });
+      const pack = new THREE.MeshLambertMaterial({ color: "#704c34" });
+      const packTrim = new THREE.MeshLambertMaterial({ color: "#c38345" });
+      const hat = new THREE.MeshLambertMaterial({ color: "#54834d" });
+      const scarf = new THREE.MeshLambertMaterial({ color: "#8f4938" });
+      addBlock(0, 1.16, 0, coat, { x: 0.9, y: 1.05, z: 0.65 }, avatar);
+      addBlock(0, 2.05, 0, skin, 0.74, avatar);
+      addBlock(0, 2.43, 0, hair, { x: 0.78, y: 0.32, z: 0.78 }, avatar);
+      addBlock(0, 2.65, 0, hat, { x: 0.95, y: 0.22, z: 0.92 }, avatar);
+      addBlock(0, 2.88, 0, hat, { x: 0.58, y: 0.32, z: 0.6 }, avatar);
+      addBlock(0.22, 2.08, -0.38, boots, 0.11, avatar);
+      addBlock(-0.22, 2.08, -0.38, boots, 0.11, avatar);
+      addBlock(0, 1.32, 0.08, coatLight, { x: 0.24, y: 0.62, z: 0.68 }, avatar);
+      addBlock(0, 1.24, -0.48, pack, { x: 0.62, y: 0.76, z: 0.36 }, avatar);
+      addBlock(0, 1.36, -0.68, packTrim, { x: 0.28, y: 0.12, z: 0.08 }, avatar);
+      addBlock(0, 1.75, 0.14, scarf, { x: 0.94, y: 0.18, z: 0.67 }, avatar);
+
+      const leftLeg = addBlock(-0.23, 0.48, 0, boots, { x: 0.32, y: 0.8, z: 0.48 }, avatar);
+      const rightLeg = addBlock(0.23, 0.48, 0, boots, { x: 0.32, y: 0.8, z: 0.48 }, avatar);
+      addBlock(-0.58, 1.15, 0, coatLight, { x: 0.28, y: 0.88, z: 0.38 }, avatar);
+      addBlock(0.58, 1.15, 0, coatLight, { x: 0.28, y: 0.88, z: 0.38 }, avatar);
+      player.position.set(0, 0, stages[stageIndex].startZ);
+      player.add(avatar);
+      scene.add(player);
+
+      const chestDefinitions = stages.flatMap((stage) => {
+        const offsets = [
+          { x: 0, z: -2.8 },
+          { x: -5, z: -8 },
+          { x: 5, z: -15 }
+        ];
+        return offsets.map((offset, index) => ({
+          id: `${stage.id}-chest-${index + 1}`,
+          stageId: stage.id,
+          questionId: questionBank[index].id,
+          x: offset.x,
+          z: stage.startZ + offset.z
+        }));
+      });
+      const questionsById = new Map(questionBank.map((question) => [question.id, question]));
+      const treasureChests = chestDefinitions.map((definition) => {
+        const group = new THREE.Group();
+        group.position.set(definition.x, 0, definition.z);
+        addBlock(0, 0.42, 0, materials.chestWood, { x: 1.55, y: 0.84, z: 1.12 }, group);
+        addBlock(0, 0.44, 0.58, materials.chestGold, { x: 1.5, y: 0.13, z: 0.09 }, group);
+        addBlock(0, 0.84, 0.62, materials.chestGold, { x: 0.3, y: 0.35, z: 0.12 }, group);
+        const lidPivot = new THREE.Group();
+        lidPivot.position.set(0, 0.83, -0.5);
+        addBlock(0, 0, 0, materials.chestLid, { x: 1.62, y: 0.28, z: 1.12 }, lidPivot);
+        addBlock(0, -0.04, 0.57, materials.chestGold, { x: 1.55, y: 0.09, z: 0.08 }, lidPivot);
+        group.add(lidPivot);
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.34, 0),
+          new THREE.MeshStandardMaterial({
+            color: "#5ef6e4",
+            emissive: "#159b88",
+            emissiveIntensity: 0.7,
+            metalness: 0.18,
+            roughness: 0.26
+          })
+        );
+        crystal.position.set(0, 1.55, 0);
+        group.add(crystal);
+        const glow = new THREE.PointLight("#7effe0", 0.75, 4);
+        glow.position.set(0, 1.5, 0);
+        group.add(glow);
+        scene.add(group);
+        const chest = {
+          ...definition,
+          group,
+          lidPivot,
+          crystal,
+          glow,
+          question: questionsById.get(definition.questionId),
+          opened: progress.openedChestIds.includes(definition.id)
+            || (definition.stageId === "village" && progress.answeredQuestionIds.includes(definition.questionId))
+        };
+        if (chest.opened) {
+          lidPivot.rotation.x = -1.05;
+          crystal.visible = false;
+          glow.visible = false;
+        }
+        return chest;
+      });
+
+      const playerState = {
+        velocityY: 0,
+        grounded: true,
+        started: false,
+        completed: false,
+        quizOpen: false,
+        portalDistance: Infinity,
+        nearestChest: null,
+        nearestChestDistance: Infinity,
+        activeChest: null,
+        activeQuestion: null,
+        quizMode: null,
+        guardianDistance: Infinity,
+        guardianDefeated: activeGuardian().defeated,
+        rewardChestDistance: Infinity,
+        activeRewardChest: null
+      };
+      const movementSpeed = 7;
+      const gravity = 22;
+      const guardianMeter = document.querySelector("#guardian-meter");
+
+      updateProgressHud();
+
+      function refreshNearbyChest() {
+        playerState.nearestChest = null;
+        playerState.nearestChestDistance = Infinity;
+        playerState.activeRewardChest = null;
+        playerState.rewardChestDistance = Infinity;
+        treasureChests.forEach((chest) => {
+          if (chest.opened || chest.stageId !== stages[stageIndex].id) return;
+          const distance = Math.hypot(player.position.x - chest.x, player.position.z - chest.z);
+          if (distance < playerState.nearestChestDistance) {
+            playerState.nearestChest = chest;
+            playerState.nearestChestDistance = distance;
+          }
+        });
+        const rewardChest = goldenRewardChests[stageIndex];
+        if (rewardChest.group.visible && !rewardChest.claimed) {
+          playerState.rewardChestDistance = Math.hypot(
+            player.position.x - rewardChest.group.position.x,
+            player.position.z - rewardChest.group.position.z
+          );
+          playerState.activeRewardChest = rewardChest;
+        }
+      }
+
+      function updateHint() {
+        if (!playerState.started) {
+          hint.textContent = `ابدأ المغامرة في ${stages[stageIndex].name}`;
+        } else if (playerState.nearestChest && playerState.nearestChestDistance < 3) {
+          hint.innerHTML = 'اضغط <kbd>E</kbd> لفتح صندوق الكنز';
+        } else if (playerState.activeRewardChest && playerState.rewardChestDistance < 3) {
+          hint.innerHTML = 'اضغط <kbd>E</kbd> لفتح الصندوق الذهبي';
+        } else if (!playerState.guardianDefeated && playerState.guardianDistance < 3.8) {
+          hint.innerHTML = `تحدَّ حارس المعرفة في ${stages[stageIndex].name}: اضغط <kbd>E</kbd>`;
+        } else if (playerState.guardianDefeated && !progress.rewardedStageIds.includes(stages[stageIndex].id)) {
+          hint.textContent = "اقترب من الصندوق الذهبي بجوار الحارس لفتحه.";
+        } else if (playerState.completed) {
+          hint.textContent = "أحسنت! اجمع كنز المرحلة ثم افتح البوابة.";
+        } else if (playerState.portalDistance < 3.5) {
+          hint.textContent = "أجب عن أسئلة صناديق المنطقة وتحدي الحارس لفتح البوابة.";
+        } else {
+          hint.innerHTML = 'تحرّك باستخدام <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> واقفز بـ <kbd>Space</kbd>';
+        }
+      }
+
+      function openQuestion() {
+        const chest = playerState.nearestChest;
+        if (!playerState.started || playerState.quizOpen || !chest || chest.opened || playerState.nearestChestDistance >= 3) return;
+        playerState.quizOpen = true;
+        playerState.activeChest = chest;
+        playerState.activeQuestion = chest.question;
+        playerState.quizMode = "chest";
+        keys.clear();
+        feedback.textContent = "";
+        document.querySelector("#quiz-eyebrow").textContent = `صندوق كنز · ${stages[stageIndex].name}`;
+        document.querySelector("#quiz-question").textContent = chest.question.question;
+        const answers = document.querySelector("#answers");
+        answers.replaceChildren();
+        chest.question.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.className = "answer";
+          button.type = "button";
+          button.dataset.answer = String(index);
+          button.textContent = option;
+          answers.append(button);
+        });
+        document.querySelector("#continue-button").hidden = true;
+        quizOverlay.hidden = false;
+        document.querySelector(".answer").focus();
+      }
+
+      function showGuardianQuestion() {
+        const guardian = activeGuardian();
+        const savedGuardianProgress = guardianProgress(guardian.id);
+        const nextQuestion = questionBank.find((question) => !savedGuardianProgress.attemptQuestionIds.includes(question.id));
+        if (!nextQuestion) {
+          playerState.activeQuestion = null;
+          feedback.textContent = "استُنفدت أسئلة هذه المحاولة. ابدأ محاولة جديدة للحارس.";
+          document.querySelector("#continue-button").textContent = "محاولة جديدة";
+          document.querySelector("#continue-button").hidden = false;
+          return;
+        }
+
+        playerState.activeQuestion = nextQuestion;
+        playerState.quizMode = "guardian";
+        playerState.activeChest = null;
+        document.querySelector("#quiz-eyebrow").textContent = stageIndex === stages.length - 1
+          ? "التحدي النهائي · حارس بوابة النهاية"
+          : `تحدي حارس المعرفة · ${stages[stageIndex].name}`;
+        document.querySelector("#quiz-question").textContent = nextQuestion.question;
+        feedback.textContent = "";
+        const answers = document.querySelector("#answers");
+        answers.replaceChildren();
+        nextQuestion.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.className = "answer";
+          button.type = "button";
+          button.dataset.answer = String(index);
+          button.textContent = option;
+          answers.append(button);
+        });
+        document.querySelector("#continue-button").hidden = true;
+        document.querySelector("#continue-button").textContent = "السؤال التالي";
+        document.querySelector(".answer").focus();
+      }
+
+      function openGuardianChallenge() {
+        if (!playerState.started || playerState.quizOpen || activeGuardian().defeated || playerState.guardianDistance >= 3.8) return;
+        playerState.quizOpen = true;
+        playerState.quizMode = "guardian";
+        keys.clear();
+        quizOverlay.hidden = false;
+        showGuardianQuestion();
+      }
+
+      let audioMuted = false;
+      try {
+        audioMuted = window.localStorage.getItem("scientists-adventure-muted") === "true";
+      } catch (error) {
+        console.error("Unable to read the saved audio preference.", error);
+      }
+      const soundToggle = document.querySelector("#sound-toggle");
+      function updateSoundButton() {
+        soundToggle.textContent = audioMuted ? "الصوت: مكتوم" : "الصوت: يعمل";
+        soundToggle.setAttribute("aria-pressed", String(audioMuted));
+      }
+      soundToggle.addEventListener("click", () => {
+        audioMuted = !audioMuted;
+        updateSoundButton();
+        try {
+          window.localStorage.setItem("scientists-adventure-muted", String(audioMuted));
+        } catch (error) {
+          console.error("Unable to save the audio preference.", error);
+          saveStatus.textContent = "تعذر حفظ إعداد الصوت.";
+        }
+      });
+      updateSoundButton();
+
+      const rewardParticles = [];
+      function playRewardSound() {
+        if (audioMuted) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          const audioContext = new AudioContextClass();
+          const now = audioContext.currentTime;
+          [660, 880, 1100].forEach((frequency, index) => {
+            const oscillator = audioContext.createOscillator();
+            const volume = audioContext.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(frequency, now + index * 0.09);
+            volume.gain.setValueAtTime(0.0001, now + index * 0.09);
+            volume.gain.exponentialRampToValueAtTime(0.16, now + index * 0.09 + 0.02);
+            volume.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.09 + 0.22);
+            oscillator.connect(volume);
+            volume.connect(audioContext.destination);
+            oscillator.start(now + index * 0.09);
+            oscillator.stop(now + index * 0.09 + 0.23);
+          });
+          window.setTimeout(() => audioContext.close(), 550);
+        } catch (error) {
+          console.error("Unable to play the treasure reward sound.", error);
+        }
+      }
+
+      function showRewardEffect(position) {
+        const colors = ["#f4d66e", "#7effe0", "#ffffff", "#a4e56f"];
+        for (let index = 0; index < 22; index += 1) {
+          const particle = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.12, 0.12),
+            new THREE.MeshBasicMaterial({ color: colors[index % colors.length] })
+          );
+          particle.position.copy(position);
+          particle.position.y += 1.3;
+          particle.userData.velocity = new THREE.Vector3(
+            (Math.random() - 0.5) * 5,
+            2 + Math.random() * 4,
+            (Math.random() - 0.5) * 5
+          );
+          particle.userData.life = 1.1;
+          scene.add(particle);
+          rewardParticles.push(particle);
+        }
+      }
+
+      document.querySelector("#answers").addEventListener("click", (event) => {
+        const button = event.target.closest(".answer");
+        const question = playerState.activeQuestion;
+        const chest = playerState.activeChest;
+        if (!button || !playerState.quizOpen || !question) return;
+        const selectedIndex = Number(button.dataset.answer);
+        const isCorrect = selectedIndex === question.correctIndex;
+        if (playerState.quizMode === "chest") {
+          if (!chest || chest.opened || progress.openedChestIds.includes(chest.id)) return;
+          if (!progress.answeredQuestionIds.includes(question.id)) progress.answeredQuestionIds.push(question.id);
+          progress.openedChestIds.push(chest.id);
+          chest.opened = true;
+          chest.lidPivot.rotation.x = -1.05;
+          chest.crystal.visible = false;
+          chest.glow.visible = false;
+        } else {
+          const guardian = activeGuardian();
+          const savedGuardianProgress = guardianProgress(guardian.id);
+          if (savedGuardianProgress.attemptQuestionIds.includes(question.id)) return;
+          savedGuardianProgress.attemptQuestionIds.push(question.id);
+        }
+
+        if (isCorrect) {
+          progress.score += 10;
+          progress.diamonds += 1;
+          if (chest) {
+            showRewardEffect(chest.group.position);
+          } else {
+            showRewardEffect(activeGuardian().root.position);
+          }
+          playRewardSound();
+          if (playerState.quizMode === "guardian") {
+            const guardian = activeGuardian();
+            const savedGuardianProgress = guardianProgress(guardian.id);
+            savedGuardianProgress.correctAnswers += 1;
+            const shieldPercent = Math.max(0, (1 - savedGuardianProgress.correctAnswers / 3) * 100);
+            document.querySelector("#shield-bar").style.width = `${shieldPercent}%`;
+            document.querySelector("#guardian-meter").setAttribute("aria-valuenow", String(Math.round(shieldPercent)));
+            if (savedGuardianProgress.correctAnswers >= 3) {
+              playerState.guardianDefeated = true;
+              guardian.defeated = true;
+              progress.defeatedGuardians = [...new Set([...progress.defeatedGuardians, guardian.id])];
+              savedGuardianProgress.attemptQuestionIds = [];
+              guardian.aura.visible = false;
+              guardian.light.visible = false;
+              guardian.body.visible = false;
+              setPortalUnlocked(activePortal());
+              const goldenChest = goldenRewardChests[stageIndex];
+              goldenChest.group.visible = true;
+              goldenChest.glow.visible = true;
+              feedback.textContent = `انكشف درع الحارس! ${question.explanation} اجمع الصندوق الذهبي لفتح البوابة.`;
+            } else {
+              feedback.textContent = `إجابة صحيحة! تراجع الدرع إلى ${Math.round(shieldPercent)}٪. ${question.explanation} حصلت على ١٠ نقاط وألماسة.`;
+            }
+          } else {
+            feedback.textContent = `إجابة صحيحة! ${question.explanation} حصلت على ١٠ نقاط وقطعة ألماس.`;
+          }
+        } else {
+          const correctAnswer = question.options[question.correctIndex];
+          feedback.textContent = `الإجابة الصحيحة: ${correctAnswer}. ${question.explanation}`;
+        }
+
+        button.classList.add(isCorrect ? "correct" : "incorrect");
+        document.querySelectorAll(".answer").forEach((answer, index) => {
+          answer.disabled = true;
+          if (index === question.correctIndex) answer.classList.add("correct");
+        });
+        document.querySelector("#continue-button").hidden = false;
+        updateProgressHud();
+        saveProgress();
+      });
+
+      document.querySelector("#continue-button").addEventListener("click", () => {
+        if (playerState.quizMode === "guardian" && !activeGuardian().defeated) {
+          const savedGuardianProgress = guardianProgress(activeGuardian().id);
+          const newAttempt = savedGuardianProgress.attemptQuestionIds.length >= questionBank.length;
+          if (newAttempt) {
+            savedGuardianProgress.attemptQuestionIds = [];
+            document.querySelector("#continue-button").textContent = "السؤال التالي";
+          }
+          showGuardianQuestion();
+          if (newAttempt) feedback.textContent = "بدأت محاولة جديدة بأسئلة مختلفة.";
+          saveProgress();
+          return;
+        }
+        if (playerState.quizMode === "guardian") {
+          quizOverlay.hidden = true;
+          playerState.quizOpen = false;
+          playerState.activeQuestion = null;
+          playerState.quizMode = null;
+          guardianMeter.hidden = true;
+          refreshNearbyChest();
+          updateHint();
+          saveProgress();
+          return;
+        }
+        quizOverlay.hidden = true;
+        playerState.quizOpen = false;
+        playerState.activeChest = null;
+        playerState.activeQuestion = null;
+        playerState.quizMode = null;
+        refreshNearbyChest();
+        updateHint();
+      });
+
+      function claimGoldenChest() {
+        const rewardChest = goldenRewardChests[stageIndex];
+        const stage = stages[stageIndex];
+        if (!playerState.guardianDefeated || rewardChest.claimed || playerState.rewardChestDistance >= 3) return;
+        rewardChest.claimed = true;
+        rewardChest.lid.rotation.x = -0.85;
+        rewardChest.crown.visible = false;
+        rewardChest.glow.visible = false;
+        progress.rewardedStageIds = [...new Set([...progress.rewardedStageIds, stage.id])];
+        progress.score += 10;
+        progress.diamonds += 1;
+        showRewardEffect(rewardChest.group.position);
+        playRewardSound();
+        saveStatus.textContent = `حصلت على كنز ${stage.name}: ١٠ نقاط وألماسة إضافية.`;
+        updateProgressHud();
+        saveProgress();
+      }
+
+      function enterPortal() {
+        if (!playerState.completed || !activeGuardian().defeated || !progress.rewardedStageIds.includes(stages[stageIndex].id)) return;
+        keys.clear();
+        if (stageIndex === stages.length - 1) {
+          const finalAchievement = `${stages[stageIndex].id}-badge`;
+          progress.achievements = [...new Set([...progress.achievements, finalAchievement])];
+          progress.gameFinished = true;
+          updateProgressHud();
+          saveProgress();
+          document.querySelector("#results-summary").textContent =
+            `جمعت ${progress.score.toLocaleString("ar")} نقطة و${progress.diamonds.toLocaleString("ar")} ألماسة، وحصلت على ${progress.achievements.length.toLocaleString("ar")} شارات إنجاز.`;
+          document.querySelector("#results-overlay").hidden = false;
+          playerState.quizOpen = true;
+          return;
+        }
+
+        const completedStage = stages[stageIndex];
+        const achievementId = `${completedStage.id}-badge`;
+        progress.achievements = [...new Set([...progress.achievements, achievementId])];
+        stageIndex += 1;
+        progress.unlockedStageIndex = stageIndex;
+        player.position.set(0, 0, stages[stageIndex].startZ);
+        playerState.guardianDefeated = activeGuardian().defeated;
+        playerState.completed = false;
+        guardianMeter.hidden = false;
+        playerState.activeRewardChest = null;
+        refreshNearbyChest();
+        updateProgressHud();
+        saveStatus.textContent = `شارة إنجاز جديدة: ${completedStage.name}!`;
+        saveProgress();
+      }
+
+      function interact() {
+        refreshNearbyChest();
+        if (playerState.nearestChest && playerState.nearestChestDistance < 3) {
+          openQuestion();
+        } else if (playerState.activeRewardChest && playerState.rewardChestDistance < 3) {
+          claimGoldenChest();
+        } else if (!activeGuardian().defeated && playerState.guardianDistance < 3.8) {
+          openGuardianChallenge();
+        } else if (playerState.portalDistance < 3.5) {
+          if (!playerState.completed) {
+            hint.textContent = "افتح صناديق المنطقة الثلاثة أولًا.";
+          } else if (!activeGuardian().defeated) {
+            hint.textContent = "أجب عن تحدي حارس المعرفة لفتح البوابة.";
+          } else if (!progress.rewardedStageIds.includes(stages[stageIndex].id)) {
+            hint.textContent = "اجمع الصندوق الذهبي قبل عبور البوابة.";
+          } else {
+            enterPortal();
+          }
+        }
+      }
+
+      startButton.addEventListener("click", () => {
+        playerState.started = true;
+        introOverlay.hidden = true;
+        guardianMeter.hidden = activeGuardian().defeated;
+        refreshNearbyChest();
+        updateHint();
+      });
+
+      document.querySelector("#replay-button").addEventListener("click", () => {
+        try {
+          window.localStorage.removeItem(progressStorageKey);
+        } catch (error) {
+          console.error("Unable to clear saved game progress for replay.", error);
+          saveStatus.textContent = "تعذر مسح الحفظ المحلي؛ أعد تحميل الصفحة يدويًا لبدء جلسة جديدة.";
+          return;
+        }
+        window.location.reload();
+      });
+
+      if (progress.gameFinished) {
+        introOverlay.hidden = true;
+        document.querySelector("#results-summary").textContent =
+          `جمعت ${progress.score.toLocaleString("ar")} نقطة و${progress.diamonds.toLocaleString("ar")} ألماسة، وحصلت على ${progress.achievements.length.toLocaleString("ar")} شارات إنجاز.`;
+        document.querySelector("#results-overlay").hidden = false;
+        playerState.quizOpen = true;
+      }
+
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) event.preventDefault();
+        if (key === "e" && !event.repeat) interact();
+        if (playerState.quizOpen) return;
+        if (["w", "a", "s", "d", " "].includes(key)) keys.add(key);
+      });
+
+      window.addEventListener("keyup", (event) => {
+        keys.delete(event.key.toLowerCase());
+      });
+
+      window.addEventListener("blur", () => keys.clear());
+
+      document.querySelectorAll(".touch-button[data-key]").forEach((button) => {
+        const key = button.dataset.key;
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          keys.add(key);
+        });
+        const release = () => keys.delete(key);
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+
+      document.querySelector("#touch-interact").addEventListener("click", interact);
+
+      function resize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      window.addEventListener("resize", resize);
+
+      const mapCanvas = document.querySelector("#minimap");
+      const mapContext = mapCanvas.getContext("2d");
+      let mapElapsed = 0;
+      function drawMinimap() {
+        if (!mapContext) return;
+        const width = mapCanvas.width;
+        const height = mapCanvas.height;
+        const stage = stages[stageIndex];
+        const north = stage.startZ + 5;
+        const south = stage.portalZ - 5;
+        const point = (x, z) => ({
+          x: 16 + (x + 20) / 40 * (width - 32),
+          y: 16 + (north - z) / (north - south) * (height - 32)
+        });
+        mapContext.clearRect(0, 0, width, height);
+        mapContext.fillStyle = "#234b37";
+        mapContext.fillRect(0, 0, width, height);
+        mapContext.strokeStyle = "rgba(242, 226, 166, .28)";
+        mapContext.lineWidth = 1;
+        mapContext.strokeRect(8, 8, width - 16, height - 16);
+        mapContext.strokeStyle = "rgba(221, 210, 153, .22)";
+        mapContext.beginPath();
+        mapContext.moveTo(width / 2, 12);
+        mapContext.lineTo(width / 2, height - 12);
+        mapContext.stroke();
+        treasureChests.filter((chest) => chest.stageId === stage.id && !chest.opened).forEach((chest) => {
+          const marker = point(chest.x, chest.z);
+          mapContext.fillStyle = "#f3d261";
+          mapContext.fillRect(marker.x - 4, marker.y - 4, 8, 8);
+        });
+        const stageReward = goldenRewardChests[stageIndex];
+        if (stageReward.group.visible && !stageReward.claimed) {
+          const marker = point(stageReward.group.position.x, stageReward.group.position.z);
+          mapContext.fillStyle = "#fff1a6";
+          mapContext.fillRect(marker.x - 5, marker.y - 5, 10, 10);
+        }
+        const currentGuardian = activeGuardian();
+        const guardianMarker = point(currentGuardian.root.position.x, currentGuardian.root.position.z);
+        mapContext.fillStyle = currentGuardian.defeated ? "#7fd88b" : "#6bdcf1";
+        mapContext.fillRect(guardianMarker.x - 5, guardianMarker.y - 5, 10, 10);
+        const gateMarker = point(activePortal().root.position.x, activePortal().root.position.z);
+        mapContext.fillStyle = "#f3d261";
+        mapContext.beginPath();
+        mapContext.arc(gateMarker.x, gateMarker.y, 5, 0, Math.PI * 2);
+        mapContext.fill();
+        const playerMarker = point(player.position.x, player.position.z);
+        mapContext.fillStyle = "#ffffff";
+        mapContext.beginPath();
+        mapContext.arc(playerMarker.x, playerMarker.y, 5, 0, Math.PI * 2);
+        mapContext.fill();
+      }
+
+      const cameraOffset = new THREE.Vector3(0, 5.2, 8.8);
+      const cameraTarget = new THREE.Vector3();
+      const cameraPosition = new THREE.Vector3();
+
+      function animate() {
+        window.requestAnimationFrame(animate);
+        const delta = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+        playerState.guardianDefeated = activeGuardian().defeated;
+        const isPlaying = playerState.started && !playerState.quizOpen;
+        let moveX = 0;
+        let moveZ = 0;
+
+        if (isPlaying) {
+          if (keys.has("a")) moveX -= 1;
+          if (keys.has("d")) moveX += 1;
+          if (keys.has("w")) moveZ -= 1;
+          if (keys.has("s")) moveZ += 1;
+          const magnitude = Math.hypot(moveX, moveZ);
+
+          if (magnitude > 0) {
+            moveX /= magnitude;
+            moveZ /= magnitude;
+            player.position.x = THREE.MathUtils.clamp(player.position.x + moveX * movementSpeed * delta, -27, 27);
+            player.position.z = THREE.MathUtils.clamp(player.position.z + moveZ * movementSpeed * delta, -165, 27);
+            avatar.rotation.y = Math.atan2(moveX, moveZ);
+          }
+
+          if (keys.has(" ") && playerState.grounded) {
+            playerState.velocityY = 8.6;
+            playerState.grounded = false;
+          }
+        }
+
+        if (!playerState.grounded) {
+          player.position.y += playerState.velocityY * delta;
+          playerState.velocityY -= gravity * delta;
+          if (player.position.y <= 0) {
+            player.position.y = 0;
+            playerState.velocityY = 0;
+            playerState.grounded = true;
+          }
+        }
+
+        const walking = isPlaying && (moveX !== 0 || moveZ !== 0);
+        const step = walking ? Math.sin(elapsed * 12) * 0.22 : 0;
+        leftLeg.rotation.x = step;
+        rightLeg.rotation.x = -step;
+        avatar.position.y = walking && playerState.grounded ? Math.abs(Math.sin(elapsed * 12)) * 0.06 : 0;
+
+        playerState.portalDistance = Math.hypot(
+          player.position.x - activePortal().root.position.x,
+          player.position.z - activePortal().root.position.z
+        );
+        playerState.guardianDistance = Math.hypot(
+          player.position.x - activeGuardian().root.position.x,
+          player.position.z - activeGuardian().root.position.z
+        );
+        refreshNearbyChest();
+        treasureChests.forEach((chest) => {
+          if (!chest.opened && chest.stageId === stages[stageIndex].id) {
+            chest.crystal.rotation.y += delta * 1.6;
+            chest.crystal.position.y = 1.55 + Math.sin(elapsed * 2.4 + chest.x) * 0.1;
+            chest.glow.intensity = 0.6 + Math.sin(elapsed * 2.4 + chest.z) * 0.15;
+          }
+        });
+        for (let index = rewardParticles.length - 1; index >= 0; index -= 1) {
+          const particle = rewardParticles[index];
+          particle.userData.life -= delta;
+          particle.userData.velocity.y -= 8 * delta;
+          particle.position.addScaledVector(particle.userData.velocity, delta);
+          particle.rotation.x += delta * 5;
+          particle.rotation.y += delta * 7;
+          if (particle.userData.life <= 0) {
+            scene.remove(particle);
+            particle.geometry.dispose();
+            particle.material.dispose();
+            rewardParticles.splice(index, 1);
+          }
+        }
+        cameraPosition.set(
+          player.position.x + cameraOffset.x,
+          player.position.y + cameraOffset.y,
+          player.position.z + cameraOffset.z
+        );
+        camera.position.lerp(cameraPosition, 1 - Math.exp(-5 * delta));
+        cameraTarget.set(player.position.x, player.position.y + 1.3, player.position.z - 2.5);
+        camera.lookAt(cameraTarget);
+        guardians.forEach((entry, index) => {
+          if (index !== stageIndex || entry.defeated) return;
+          entry.body.position.y = 0.15 + Math.sin(elapsed * 2.2) * 0.08;
+          entry.leftArm.rotation.x = Math.sin(elapsed * 1.8) * 0.12;
+          entry.rightArm.rotation.x = -Math.sin(elapsed * 1.8) * 0.12;
+          entry.aura.rotation.y += delta * 0.32;
+          entry.light.intensity = 0.75 + Math.sin(elapsed * 2.4) * 0.16;
+        });
+        trees.forEach((tree) => {
+          tree.group.rotation.z = Math.sin(elapsed * 0.6 + tree.phase) * 0.012;
+        });
+        creatures.forEach((creature) => {
+          const motion = Math.sin(elapsed * 2.5 + creature.phase);
+          creature.group.position.x = creature.x + motion * 0.65;
+          creature.group.position.y = Math.max(0, motion) * 0.18;
+          creature.body.rotation.z = motion * 0.08;
+          creature.leftFoot.rotation.x = motion * 0.24;
+          creature.rightFoot.rotation.x = -motion * 0.24;
+        });
+        activePortal().lights.forEach((light) => {
+          light.intensity = 1.2 + Math.sin(elapsed * 3) * 0.3;
+        });
+        goldenRewardChests.forEach((rewardChest, index) => {
+          if (index === stageIndex && rewardChest.group.visible && !rewardChest.claimed) {
+            rewardChest.glow.intensity = 1 + Math.sin(elapsed * 3) * 0.3;
+          }
+        });
+        sunlight.position.set(player.position.x - 16, 28, player.position.z + 14);
+        sunlight.target.position.copy(player.position);
+        sunlight.target.updateMatrixWorld();
+        mapElapsed += delta;
+        if (mapElapsed >= 0.15) {
+          drawMinimap();
+          mapElapsed = 0;
+        }
+        updateHint();
+        renderer.render(scene, camera);
+      }
+
+      camera.position.set(0, 5.2, 15.8);
+      camera.lookAt(0, 1.3, 4.5);
+      animate();
+    })();
+  </script>
+</body>
+</html>
